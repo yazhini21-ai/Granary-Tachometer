@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Silo-Chute Tachometer</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app-wrapper">
+    <!-- Top HUD Bar -->
+    <header id="hud" class="hidden">
+      <div class="hud-group">
+        <div class="hud-card">
+          <span class="hud-label">LEVEL</span>
+          <span id="hud-level" class="hud-value">1 / 2</span>
+        </div>
+        <div class="hud-card">
+          <span class="hud-label">MOVE BUDGET</span>
+          <span id="hud-moves" class="hud-value accent-orange">12</span>
+        </div>
+        <div class="hud-card">
+          <span class="hud-label">EXACT MATCHES</span>
+          <span id="hud-matches" class="hud-value accent-yellow">0 / 2</span>
+        </div>
+      </div>
+
+      <div class="hud-group">
+        <div class="hud-card">
+          <span class="hud-label">ACTIVE TACHOMETER</span>
+          <span id="hud-tach" class="hud-value">NONE</span>
+        </div>
+        <div class="hud-card">
+          <span class="hud-label">FLYWHEEL STATUS</span>
+          <span id="hud-flywheel" class="hud-value status-safe">SAFE</span>
+        </div>
+        <div class="hud-card">
+          <span class="hud-label">SYSTEM INTEGRITY</span>
+          <span id="hud-health" class="hud-value status-safe">100%</span>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <button id="btn-sound" class="btn-hud" title="Toggle Sound">SFX: ON</button>
+        <button id="btn-restart" class="btn-hud" title="Restart Level (R)">RESTART</button>
+        <button id="btn-pause" class="btn-hud" title="Pause Game (ESC)">PAUSE</button>
+      </div>
+    </header>
+
+    <!-- Main Game Canvas -->
+    <div id="canvas-container">
+      <canvas id="gameCanvas" width="1280" height="720"></canvas>
+
+      <!-- Tachometer Tuning Modal / Overlay -->
+      <div id="tach-panel" class="tach-panel hidden">
+        <div class="tach-header">
+          <span id="tach-title">CHUTE TACHOMETER #1</span>
+          <button id="btn-close-tach" class="btn-close" title="Close (E / ESC)">✕</button>
+        </div>
+        <div class="tach-body">
+          <div class="tach-readout-row">
+            <div class="readout-box">
+              <span class="readout-label">CURRENT RPM</span>
+              <span id="tach-current-val" class="readout-num">600</span>
+            </div>
+            <div class="readout-box target">
+              <span class="readout-label">TARGET MATCH</span>
+              <span id="tach-target-val" class="readout-num">450</span>
+            </div>
+          </div>
+          <div class="tach-controls">
+            <button id="btn-rpm-down-big" class="btn-tune">-50</button>
+            <button id="btn-rpm-down" class="btn-tune">-25</button>
+            <button id="btn-rpm-up" class="btn-tune">+25</button>
+            <button id="btn-rpm-up-big" class="btn-tune">+50</button>
+          </div>
+          <p class="tach-hint">Click buttons or press <strong>A/D</strong> or <strong>←/→</strong> to tune. Exact match refunds <strong>+3 Moves</strong>!</p>
+        </div>
+      </div>
+
+      <!-- Main Menu Screen -->
+      <div id="screen-menu" class="overlay-screen">
+        <div class="panel-box menu-box">
+          <div class="badge">INDUSTRIAL PUZZLE PLATFORMER</div>
+          <h1>SILO-CHUTE<br /><span>TACHOMETER</span></h1>
+          <p class="subtitle">
+            Navigate terraced grain elevators, regulate interconnected shaft speeds below redline limits, and manage your movement budget with exact tachometer calibrations.
+          </p>
+          <div class="controls-grid">
+            <div><kbd>A / D</kbd> or <kbd>← / →</kbd> Move (Costs 1 Move/step)</div>
+            <div><kbd>SPACE</kbd> or <kbd>W / ↑</kbd> Jump (Costs 1 Move)</div>
+            <div><kbd>E</kbd> or <kbd>Click</kbd> Tune Tachometer</div>
+            <div><kbd>R</kbd> Restart &nbsp;|&nbsp; <kbd>ESC</kbd> Pause</div>
+          </div>
+          <div class="menu-buttons">
+            <button id="btn-play" class="btn-primary">START SHIFT (LEVEL 1)</button>
+            <button id="btn-level2" class="btn-secondary">LEVEL 2: OVERLOADED SILO</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pause Screen -->
+      <div id="screen-pause" class="overlay-screen hidden">
+        <div class="panel-box">
+          <h2>SHIFT PAUSED</h2>
+          <p class="subtitle">All grain chutes and flywheels held in standby.</p>
+          <div class="menu-buttons vertical">
+            <button id="btn-resume" class="btn-primary">RESUME SHIFT</button>
+            <button id="btn-pause-restart" class="btn-secondary">RESTART LEVEL</button>
+            <button id="btn-pause-menu" class="btn-secondary">MAIN MENU</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Level Complete Screen -->
+      <div id="screen-win" class="overlay-screen hidden">
+        <div class="panel-box win-box">
+          <div class="badge success">CALIBRATION VERIFIED</div>
+          <h2 id="win-title">LEVEL 1 COMPLETE</h2>
+          <p id="win-message" class="subtitle">All coupled flywheels stabilized below redline limits.</p>
+          <div id="win-stats" class="stats-row"></div>
+          <div class="menu-buttons">
+            <button id="btn-next-level" class="btn-primary">PROCEED TO LEVEL 2</button>
+            <button id="btn-win-menu" class="btn-secondary">MAIN MENU</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Game Over Screen -->
+      <div id="screen-gameover" class="overlay-screen hidden">
+        <div class="panel-box danger-box">
+          <div class="badge danger">CRITICAL FAILURE</div>
+          <h2>SYSTEM SHUTDOWN</h2>
+          <p id="gameover-reason" class="subtitle">Movement budget exhausted before stabilizing flywheels.</p>
+          <div class="menu-buttons">
+            <button id="btn-retry" class="btn-primary">RETRY LEVEL</button>
+            <button id="btn-over-menu" class="btn-secondary">MAIN MENU</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="audio.js"></script>
+  <script src="levels.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
