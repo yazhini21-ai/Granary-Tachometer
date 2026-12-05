@@ -720,6 +720,15 @@ function drawTachometers() {
     ctx.lineWidth = 2;
     ctx.stroke();
 
+    const targetRatio = (tach.targetRpm - tach.minRpm) / (tach.maxRpm - tach.minRpm);
+    const targetAngle = Math.PI * 0.75 + targetRatio * Math.PI * 1.5;
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.cos(targetAngle) * 10, cy + Math.sin(targetAngle) * 10);
+    ctx.lineTo(cx + Math.cos(targetAngle) * 14, cy + Math.sin(targetAngle) * 14);
+    ctx.strokeStyle = "#22c55e";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
     // Dial needle proportional to RPM
     const ratio = (tach.rpm - tach.minRpm) / (tach.maxRpm - tach.minRpm);
     const needleAngle = Math.PI * 0.75 + ratio * Math.PI * 1.5;
