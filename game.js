@@ -174,7 +174,13 @@ function recalculateFlywheels() {
   let allSafe = true;
 
   levelData.flywheels.forEach(fw => {
-    fw.currentRpm = fw.calcRpm(levelData.tachometers);
+    fw.currentRpm = Math.round(fw.inputs.reduce((rpm, input) => {
+      const tachometer = levelData.tachometers.find(tach => tach.id === input.tachometerId);
+      if (!tachometer) {
+        throw new Error(`Flywheel ${fw.id} references unknown tachometer ${input.tachometerId}.`);
+      }
+      return rpm + tachometer.rpm * input.weight;
+    }, 0));
     fw.safe = fw.currentRpm < fw.redline;
     if (!fw.safe) allSafe = false;
   });

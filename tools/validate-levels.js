@@ -101,14 +101,26 @@ if (!Array.isArray(levels) || levels.length === 0) {
     }
 
     if (Array.isArray(level.flywheels)) {
+      const tachometers = Array.isArray(level.tachometers) ? level.tachometers : [];
+      const tachometerIds = new Set(tachometers.map(tachometer => tachometer.id));
       level.flywheels.forEach((flywheel, index) => {
         if (![flywheel.x, flywheel.y, flywheel.radius, flywheel.redline].every(isFiniteNumber) ||
-            flywheel.radius <= 0 || flywheel.redline <= 0 || typeof flywheel.calcRpm !== "function") {
-          errors.push(`Level ${levelId}: flywheels[${index}] has invalid geometry, redline, or calculation.`);
+            flywheel.radius <= 0 || flywheel.redline <= 0 ||
+            !Array.isArray(flywheel.inputs) || flywheel.inputs.length === 0) {
+          errors.push(`Level ${levelId}: flywheels[${index}] has invalid geometry, redline, or inputs.`);
           return;
         }
 
-        const rpm = flywheel.calcRpm(level.tachometers);
+        flywheel.inputs.forEach((input, inputIndex) => {
+          if (!tachometerIds.has(input.tachometerId) || !isFiniteNumber(input.weight) || input.weight <= 0) {
+            errors.push(`Level ${levelId}: flywheels[${index}].inputs[${inputIndex}] has an invalid tachometer id or weight.`);
+          }
+        });
+
+        const rpm = flywheel.inputs.reduce((total, input) => {
+          const tachometer = tachometers.find(tach => tach.id === input.tachometerId);
+          return total + (tachometer ? tachometer.rpm * input.weight : 0);
+        }, 0);
         if (!isFiniteNumber(rpm)) {
           errors.push(`Level ${levelId}: flywheels[${index}] calculation did not return a finite RPM.`);
         }

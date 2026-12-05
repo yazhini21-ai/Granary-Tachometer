@@ -66,7 +66,10 @@ const LEVELS = [
         y: 190,
         radius: 56,
         redline: 550,
-        calcRpm: (tachs) => Math.round(tachs[0].rpm * 0.75 + tachs[1].rpm * 0.25)
+        inputs: [
+          { tachometerId: "T-01", weight: 0.75 },
+          { tachometerId: "T-02", weight: 0.25 }
+        ]
       },
       {
         id: "FW-2",
@@ -75,7 +78,10 @@ const LEVELS = [
         y: 150,
         radius: 64,
         redline: 500,
-        calcRpm: (tachs) => Math.round(tachs[0].rpm * 0.35 + tachs[1].rpm * 0.70)
+        inputs: [
+          { tachometerId: "T-01", weight: 0.35 },
+          { tachometerId: "T-02", weight: 0.70 }
+        ]
       }
     ]
   },
@@ -157,7 +163,10 @@ const LEVELS = [
         y: 155,
         radius: 52,
         redline: 520,
-        calcRpm: (tachs) => Math.round(tachs[0].rpm * 0.65 + tachs[2].rpm * 0.35)
+        inputs: [
+          { tachometerId: "T-01", weight: 0.65 },
+          { tachometerId: "T-03", weight: 0.35 }
+        ]
       },
       {
         id: "FW-2",
@@ -166,7 +175,11 @@ const LEVELS = [
         y: 145,
         radius: 60,
         redline: 500,
-        calcRpm: (tachs) => Math.round(tachs[0].rpm * 0.35 + tachs[1].rpm * 0.35 + tachs[2].rpm * 0.35)
+        inputs: [
+          { tachometerId: "T-01", weight: 0.35 },
+          { tachometerId: "T-02", weight: 0.35 },
+          { tachometerId: "T-03", weight: 0.35 }
+        ]
       },
       {
         id: "FW-3",
@@ -175,7 +188,10 @@ const LEVELS = [
         y: 155,
         radius: 54,
         redline: 510,
-        calcRpm: (tachs) => Math.round(tachs[1].rpm * 0.65 + tachs[2].rpm * 0.40)
+        inputs: [
+          { tachometerId: "T-02", weight: 0.65 },
+          { tachometerId: "T-03", weight: 0.40 }
+        ]
       }
     ]
   }
