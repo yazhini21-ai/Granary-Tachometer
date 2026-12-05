@@ -1,6 +1,8 @@
 // Silo-Chute Tachometer - Main Game Engine
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
+const appWrapper = document.getElementById("app-wrapper");
+const canvasContainer = document.getElementById("canvas-container");
 
 // Game State Management
 const STATE = {
@@ -71,6 +73,27 @@ const screenPause = document.getElementById("screen-pause");
 const screenWin = document.getElementById("screen-win");
 const screenGameover = document.getElementById("screen-gameover");
 
+function fitCanvasToViewport() {
+  const wrapperStyle = getComputedStyle(appWrapper);
+  const containerStyle = getComputedStyle(canvasContainer);
+  const horizontalPadding = parseFloat(wrapperStyle.paddingLeft) + parseFloat(wrapperStyle.paddingRight);
+  const verticalPadding = parseFloat(wrapperStyle.paddingTop) + parseFloat(wrapperStyle.paddingBottom);
+  const horizontalBorder = parseFloat(containerStyle.borderLeftWidth) + parseFloat(containerStyle.borderRightWidth);
+  const verticalBorder = parseFloat(containerStyle.borderTopWidth) + parseFloat(containerStyle.borderBottomWidth);
+  const hudHeight = hudEl.classList.contains("hidden") ? 0 : hudEl.getBoundingClientRect().height;
+  const availableWidth = appWrapper.clientWidth - horizontalPadding;
+  const availableHeight = appWrapper.clientHeight - verticalPadding - hudHeight;
+  const scale = Math.min(
+    (availableWidth - horizontalBorder) / canvas.width,
+    (availableHeight - verticalBorder) / canvas.height
+  );
+
+  if (scale <= 0) return;
+
+  canvasContainer.style.width = `${canvas.width * scale + horizontalBorder}px`;
+  canvasContainer.style.height = `${canvas.height * scale + verticalBorder}px`;
+}
+
 // Deep-clone level template to reset cleanly
 function loadLevel(index) {
   currentLevelIndex = index;
@@ -125,6 +148,7 @@ function setGameState(newState) {
   screenWin.classList.toggle("hidden", newState !== STATE.WIN);
   screenGameover.classList.toggle("hidden", newState !== STATE.GAMEOVER);
   hudEl.classList.toggle("hidden", newState === STATE.MENU);
+  fitCanvasToViewport();
 
   if (newState !== STATE.PLAYING) {
     closeTachometerPanel();
@@ -929,6 +953,8 @@ document.getElementById("btn-win-menu").addEventListener("click", () => setGameS
 document.getElementById("btn-retry").addEventListener("click", () => startLevel(currentLevelIndex));
 document.getElementById("btn-over-menu").addEventListener("click", () => setGameState(STATE.MENU));
 
+window.addEventListener("resize", fitCanvasToViewport);
+
 document.getElementById("btn-sound").addEventListener("click", e => {
   window.sfx.enabled = !window.sfx.enabled;
   e.target.textContent = `SFX: ${window.sfx.enabled ? "ON" : "OFF"}`;
@@ -937,4 +963,5 @@ document.getElementById("btn-sound").addEventListener("click", e => {
 // Initialize Menu background preview and start render loop
 loadLevel(0);
 setGameState(STATE.MENU);
+fitCanvasToViewport();
 requestAnimationFrame(gameLoop);
