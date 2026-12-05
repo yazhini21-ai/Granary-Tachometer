@@ -38,6 +38,10 @@ let knockbackTimer = 0;
 let lastTime = 0;
 let physicsAccumulator = 0;
 const FIXED_STEP = 1 / 60;
+const COYOTE_TIME_SECONDS = 0.1;
+const JUMP_BUFFER_SECONDS = 0.12;
+let coyoteTimer = 0;
+let jumpBufferTimer = 0;
 
 // Input Tracking
 const keys = {};
@@ -143,6 +147,8 @@ function loadLevel(index) {
   winHoldTimer = 0;
   invulnTimer = 0;
   knockbackTimer = 0;
+  coyoteTimer = 0;
+  jumpBufferTimer = 0;
 
   closeTachometerPanel();
   recalculateFlywheels();
@@ -378,6 +384,10 @@ function update(dt) {
   if (movesRemaining === 0 && outOfMovesTimer > 0) {
     outOfMovesTimer = Math.max(0, outOfMovesTimer - dt);
   }
+  jumpBufferTimer = Math.max(0, jumpBufferTimer - dt);
+  coyoteTimer = player.onGround
+    ? COYOTE_TIME_SECONDS
+    : Math.max(0, coyoteTimer - dt);
   if (invulnTimer > 0) invulnTimer -= dt;
   if (knockbackTimer > 0) knockbackTimer = Math.max(0, knockbackTimer - dt);
 
@@ -443,6 +453,15 @@ function update(dt) {
       else if (player.vx < 0) player.x = plat.x + plat.w;
     }
   });
+
+  if (jumpBufferTimer > 0 && coyoteTimer > 0 && movesRemaining > 0 && !activeTach) {
+    player.vy = player.jumpForce;
+    player.onGround = false;
+    coyoteTimer = 0;
+    jumpBufferTimer = 0;
+    window.sfx.jump();
+    consumeMove(1);
+  }
 
   // Gravity & Vertical Movement
   player.vy += player.gravity * dt;
@@ -957,12 +976,7 @@ window.addEventListener("keydown", e => {
   if (gameState === STATE.PLAYING) {
     // Jump
     if ((e.code === "Space" || e.code === "KeyW" || e.code === "ArrowUp") && !activeTach) {
-      if (player.onGround && movesRemaining > 0) {
-        player.vy = player.jumpForce;
-        player.onGround = false;
-        window.sfx.jump();
-        consumeMove(1);
-      }
+      if (movesRemaining > 0) jumpBufferTimer = JUMP_BUFFER_SECONDS;
     }
 
     // Interact with Tachometer
