@@ -220,6 +220,7 @@ function addFloatingText(x, y, text, color = "#eab308") {
 // Movement Budget Consumption
 function consumeMove(amount = 1, reasonX = player.x, reasonY = player.y - 12) {
   movesRemaining = Math.max(0, movesRemaining - amount);
+  addFloatingText(reasonX, reasonY, `-${amount} MOVE${amount === 1 ? "" : "S"}`, "#f97316");
   if (movesRemaining === 0 && outOfMovesTimer === 0) {
     outOfMovesTimer = OUT_OF_MOVES_GRACE_SECONDS;
   }
@@ -288,7 +289,9 @@ function updateHUD() {
   hudMoves.textContent = movesRemaining === 0 && outOfMovesTimer > 0
     ? `0 (${outOfMovesTimer.toFixed(1)}s)`
     : `${movesRemaining}`;
-  hudMoves.className = "hud-value " + (movesRemaining <= 3 ? "status-danger" : "accent-orange");
+  hudMoves.className = "hud-value " + (movesRemaining <= 3
+    ? "status-danger low-move-pulse"
+    : "accent-orange");
 
   const totalTachs = levelData.tachometers.length;
   hudMatches.textContent = `${exactMatchesCount} / ${totalTachs}`;

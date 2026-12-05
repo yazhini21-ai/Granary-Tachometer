@@ -396,6 +396,16 @@ kbd {
   display: none !important;
 }
 
+@keyframes low-move-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+.low-move-pulse {
+  animation: low-move-pulse 0.9s ease-in-out infinite;
+}
+
 @media (max-height: 600px) {
   .overlay-screen {
     padding: 8px;
