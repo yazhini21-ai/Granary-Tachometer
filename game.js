@@ -108,7 +108,7 @@ function loadLevel(index) {
     platforms: template.platforms.map(p => ({ ...p })),
     silos: template.silos.map(s => ({ ...s })),
     hazards: template.hazards.map(hz => ({ ...hz, augerAngle: 0 })),
-    tachometers: template.tachometers.map(t => ({ ...t })),
+    tachometers: template.tachometers.map(t => ({ ...t, refundClaimed: false })),
     flywheels: template.flywheels.map(fw => ({
       ...fw,
       angle: 0,
@@ -239,7 +239,10 @@ function adjustTachometer(delta) {
   if (activeTach.rpm === activeTach.targetRpm && !activeTach.matched) {
     activeTach.matched = true;
     exactMatchesCount++;
-    movesRemaining += levelData.refundAmount;
+    if (!activeTach.refundClaimed) {
+      activeTach.refundClaimed = true;
+      movesRemaining += levelData.refundAmount;
+    }
     window.sfx.exactMatch();
     spawnSuccessParticles(activeTach.x + activeTach.w / 2, activeTach.y + 16);
     addFloatingText(
