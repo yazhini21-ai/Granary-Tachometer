@@ -569,15 +569,18 @@ function drawBackground() {
 function drawTransmissionShafts() {
   // Draw drive belts/shafts connecting tachometers to coupled flywheels
   ctx.save();
-  levelData.tachometers.forEach(tach => {
-    const tx = tach.x + tach.w / 2;
-    const ty = tach.y + 18;
-    levelData.flywheels.forEach(fw => {
+  levelData.flywheels.forEach(fw => {
+    fw.inputs.forEach(input => {
+      const tach = levelData.tachometers.find(item => item.id === input.tachometerId);
+      if (!tach) {
+        throw new Error(`Flywheel ${fw.id} references unknown tachometer ${input.tachometerId}.`);
+      }
+
       ctx.strokeStyle = fw.safe ? "rgba(34, 197, 94, 0.24)" : "rgba(239, 68, 68, 0.28)";
-      ctx.lineWidth = 3;
+      ctx.lineWidth = 1 + input.weight * 4;
       ctx.setLineDash([8, 6]);
       ctx.beginPath();
-      ctx.moveTo(tx, ty);
+      ctx.moveTo(tach.x + tach.w / 2, tach.y + 18);
       ctx.lineTo(fw.x, fw.y);
       ctx.stroke();
     });
