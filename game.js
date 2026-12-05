@@ -881,6 +881,10 @@ function gameLoop(timestamp) {
 window.addEventListener("keydown", e => {
   keys[e.code] = true;
 
+  if (e.repeat && ["Space", "KeyW", "ArrowUp", "KeyE", "KeyR", "Escape"].includes(e.code)) {
+    return;
+  }
+
   if (e.target instanceof HTMLButtonElement && (e.code === "Space" || e.code === "Enter")) {
     return;
   }
