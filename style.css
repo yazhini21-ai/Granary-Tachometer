@@ -232,6 +232,27 @@ canvas {
   border-color: var(--accent-orange);
 }
 
+.tach-flywheel-status {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 8px;
+  font-size: 10px;
+}
+
+.tach-flywheel-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--text-muted);
+}
+
+.tach-flywheel-row .status-safe,
+.tach-flywheel-row .status-danger {
+  font-family: 'Courier New', Courier, monospace;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
 .tach-hint {
   font-size: 11px;
   color: var(--text-muted);

@@ -72,6 +72,7 @@ const tachPanel = document.getElementById("tach-panel");
 const tachTitle = document.getElementById("tach-title");
 const tachCurrentVal = document.getElementById("tach-current-val");
 const tachTargetVal = document.getElementById("tach-target-val");
+const tachFlywheelStatus = document.getElementById("tach-flywheel-status");
 
 const screenMenu = document.getElementById("screen-menu");
 const screenPause = document.getElementById("screen-pause");
@@ -235,12 +236,32 @@ function openTachometerPanel(tach) {
   tachTargetVal.textContent = `${tach.targetRpm} RPM`;
   tachCurrentVal.style.color = tach.rpm === tach.targetRpm ? "#22c55e" : "#f1f5f9";
   tachPanel.classList.remove("hidden");
+  updateTachometerFlywheelStatus(tach);
   window.sfx.clickTach();
 }
 
 function closeTachometerPanel() {
   activeTach = null;
   tachPanel.classList.add("hidden");
+}
+
+function updateTachometerFlywheelStatus(tach) {
+  tachFlywheelStatus.replaceChildren();
+  const connectedFlywheels = levelData.flywheels.filter(flywheel =>
+    flywheel.inputs.some(input => input.tachometerId === tach.id)
+  );
+
+  connectedFlywheels.forEach(flywheel => {
+    const row = document.createElement("div");
+    row.className = "tach-flywheel-row";
+    const label = document.createElement("span");
+    label.textContent = flywheel.label;
+    const status = document.createElement("span");
+    status.className = flywheel.safe ? "status-safe" : "status-danger";
+    status.textContent = `${flywheel.currentRpm} / ${flywheel.redline} RPM`;
+    row.append(label, status);
+    tachFlywheelStatus.append(row);
+  });
 }
 
 function adjustTachometer(delta) {
@@ -279,6 +300,7 @@ function adjustTachometer(delta) {
   tachCurrentVal.style.color = activeTach.rpm === activeTach.targetRpm ? "#22c55e" : "#f1f5f9";
 
   recalculateFlywheels();
+  updateTachometerFlywheelStatus(activeTach);
   updateHUD();
 }
 
