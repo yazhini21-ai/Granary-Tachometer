@@ -1,8 +1,27 @@
 // Procedural Web Audio API synthesizer for industrial mechanical SFX
 class SoundFX {
   constructor() {
-    this.enabled = true;
+    this.enabled = this.loadEnabled();
     this.ctx = null;
+  }
+
+  loadEnabled() {
+    try {
+      const saved = window.localStorage.getItem("granary-tachometer-sfx-enabled");
+      return saved === null ? true : saved === "true";
+    } catch (error) {
+      console.error("Unable to load the saved sound preference.", error);
+      return true;
+    }
+  }
+
+  setEnabled(enabled) {
+    this.enabled = enabled;
+    try {
+      window.localStorage.setItem("granary-tachometer-sfx-enabled", String(enabled));
+    } catch (error) {
+      console.error("Unable to save the sound preference.", error);
+    }
   }
 
   init() {

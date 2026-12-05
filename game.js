@@ -965,11 +965,16 @@ function gameLoop(timestamp) {
 window.addEventListener("keydown", e => {
   keys[e.code] = true;
 
-  if (e.repeat && ["Space", "KeyW", "ArrowUp", "KeyE", "KeyR", "Escape"].includes(e.code)) {
+  if (e.repeat && ["Space", "KeyW", "ArrowUp", "KeyE", "KeyR", "Escape", "KeyM"].includes(e.code)) {
     return;
   }
 
   if (e.target instanceof HTMLButtonElement && (e.code === "Space" || e.code === "Enter")) {
+    return;
+  }
+
+  if (e.code === "KeyM") {
+    toggleSound();
     return;
   }
 
@@ -1081,13 +1086,20 @@ document.getElementById("btn-over-menu").addEventListener("click", () => setGame
 
 window.addEventListener("resize", fitCanvasToViewport);
 
-document.getElementById("btn-sound").addEventListener("click", e => {
-  window.sfx.enabled = !window.sfx.enabled;
-  e.target.textContent = `SFX: ${window.sfx.enabled ? "ON" : "OFF"}`;
-});
+function updateSoundButton() {
+  document.getElementById("btn-sound").textContent = `SFX: ${window.sfx.enabled ? "ON" : "OFF"}`;
+}
+
+function toggleSound() {
+  window.sfx.setEnabled(!window.sfx.enabled);
+  updateSoundButton();
+}
+
+document.getElementById("btn-sound").addEventListener("click", toggleSound);
 
 // Initialize Menu background preview and start render loop
 loadLevel(0);
 setGameState(STATE.MENU);
+updateSoundButton();
 fitCanvasToViewport();
 requestAnimationFrame(gameLoop);
