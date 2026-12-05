@@ -308,12 +308,10 @@ function rectsOverlap(a, b) {
 function triggerWin() {
   window.sfx.win();
   const isFinal = currentLevelIndex === LEVELS.length - 1;
-  document.getElementById("win-title").textContent = isFinal
-    ? "ALL SILOS STABILIZED!"
-    : "LEVEL 1 COMPLETE";
-  document.getElementById("win-message").textContent = isFinal
-    ? "Master Operator! You regulated the overloaded grain elevator without exceeding redline limits."
-    : "Tutorial systems calibrated. Prepare for moving auger hazards and tighter move budgets in Level 2.";
+  const completedLevel = levelData.name.split(" – ")[0];
+  document.getElementById("win-title").textContent = `${completedLevel.toUpperCase()} COMPLETE`;
+  document.getElementById("win-message").textContent =
+    `All coupled flywheels in ${completedLevel} stabilized below redline limits.`;
 
   const statsEl = document.getElementById("win-stats");
   statsEl.innerHTML = `
