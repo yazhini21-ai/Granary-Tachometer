@@ -34,6 +34,8 @@ let winHoldTimer = 0; // Brief confirmation delay when all flywheels drop below 
 let invulnTimer = 0;
 let knockbackTimer = 0;
 let lastTime = 0;
+let physicsAccumulator = 0;
+const FIXED_STEP = 1 / 60;
 
 // Input Tracking
 const keys = {};
@@ -855,10 +857,19 @@ function render() {
 
 // Main Animation Loop
 function gameLoop(timestamp) {
-  const dt = Math.min(0.05, (timestamp - lastTime) / 1000 || 0);
+  const frameTime = Math.min(0.25, (timestamp - lastTime) / 1000 || 0);
   lastTime = timestamp;
 
-  update(dt);
+  if (gameState === STATE.PLAYING) {
+    physicsAccumulator += frameTime;
+    while (physicsAccumulator >= FIXED_STEP && gameState === STATE.PLAYING) {
+      update(FIXED_STEP);
+      physicsAccumulator -= FIXED_STEP;
+    }
+  } else {
+    physicsAccumulator = 0;
+  }
+
   render();
 
   requestAnimationFrame(gameLoop);
