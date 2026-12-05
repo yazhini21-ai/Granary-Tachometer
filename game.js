@@ -636,7 +636,7 @@ function drawFlywheels() {
 
     // Readout Plate beneath Flywheel
     const boxW = 154;
-    const boxH = 44;
+    const boxH = 54;
     ctx.fillStyle = "#11161b";
     ctx.strokeStyle = fw.safe ? "#22c55e" : "#ef4444";
     ctx.lineWidth = 2;
@@ -650,7 +650,19 @@ function drawFlywheels() {
 
     ctx.fillStyle = fw.safe ? "#22c55e" : "#ef4444";
     ctx.font = "bold 13px monospace";
-    ctx.fillText(`${fw.currentRpm} / ${fw.redline} RPM`, 0, fw.radius + 48);
+    ctx.fillText(`${fw.currentRpm} / ${fw.redline} RPM`, 0, fw.radius + 43);
+
+    const gaugeWidth = 110;
+    const gaugeY = fw.radius + 50;
+    const gaugeMaximum = fw.redline * 1.25;
+    const gaugeFill = Math.min(1, fw.currentRpm / gaugeMaximum) * gaugeWidth;
+    const redlineX = -gaugeWidth / 2 + (fw.redline / gaugeMaximum) * gaugeWidth;
+    ctx.fillStyle = "#1e293b";
+    ctx.fillRect(-gaugeWidth / 2, gaugeY, gaugeWidth, 6);
+    ctx.fillStyle = fw.safe ? "#22c55e" : "#ef4444";
+    ctx.fillRect(-gaugeWidth / 2, gaugeY, gaugeFill, 6);
+    ctx.fillStyle = "#eab308";
+    ctx.fillRect(redlineX - 1, gaugeY - 2, 2, 10);
 
     ctx.restore();
   });
