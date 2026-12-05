@@ -46,6 +46,7 @@ let jumpBufferTimer = 0;
 
 // Input Tracking
 const keys = {};
+const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
 // Player Object
 const player = {
@@ -72,6 +73,7 @@ const hudMatches = document.getElementById("hud-matches");
 const hudTach = document.getElementById("hud-tach");
 const hudFlywheel = document.getElementById("hud-flywheel");
 const hudHealth = document.getElementById("hud-health");
+const gameLiveEl = document.getElementById("game-live");
 
 const tachPanel = document.getElementById("tach-panel");
 const tachTitle = document.getElementById("tach-title");
@@ -164,6 +166,11 @@ function setGameState(newState) {
   screenGameover.classList.toggle("hidden", newState !== STATE.GAMEOVER);
   hudEl.classList.toggle("hidden", newState === STATE.MENU);
   fitCanvasToViewport();
+  if (newState === STATE.MENU) gameLiveEl.textContent = "Main menu.";
+  else if (newState === STATE.PAUSED) gameLiveEl.textContent = "Shift paused.";
+  else if (newState === STATE.PLAYING) gameLiveEl.textContent = "Shift active.";
+  else if (newState === STATE.WIN) gameLiveEl.textContent = "Level complete.";
+  else if (newState === STATE.GAMEOVER) gameLiveEl.textContent = "Game over.";
 
   if (newState !== STATE.PLAYING) {
     closeTachometerPanel();
@@ -339,6 +346,11 @@ function updateHUD() {
 
   hudHealth.textContent = `${player.health}%`;
   hudHealth.className = "hud-value " + (player.health > 40 ? "status-safe" : "status-danger");
+
+  const liveStatus = `Level ${levelData.id}. ${movesRemaining} moves remaining. ` +
+    `${exactMatchesCount} exact matches. ${hudFlywheel.textContent} ` +
+    `Integrity ${player.health}%. ${activeTach ? `Tachometer ${activeTach.id}: ${activeTach.rpm} RPM.` : ""}`;
+  if (gameLiveEl.textContent !== liveStatus) gameLiveEl.textContent = liveStatus;
 }
 
 // AABB Overlap Helper
@@ -437,12 +449,14 @@ function triggerWin() {
   const nextBtn = document.getElementById("btn-next-level");
   nextBtn.textContent = isFinal ? "PLAY AGAIN (LEVEL 1)" : "PROCEED TO LEVEL 2";
   setGameState(STATE.WIN);
+  gameLiveEl.textContent = `${completedLevel} complete.`;
 }
 
 function triggerGameOver(reason) {
   window.sfx.lose();
   document.getElementById("gameover-reason").textContent = reason;
   setGameState(STATE.GAMEOVER);
+  gameLiveEl.textContent = `Game over. ${reason}`;
 }
 
 // Main Physics & Logic Update
@@ -461,7 +475,7 @@ function update(dt) {
 
   // Update moving hazards (clogged auger hoppers)
   levelData.hazards.forEach(hz => {
-    hz.augerAngle += dt * (hz.vx !== 0 ? 7 : 1.8);
+    if (!prefersReducedMotion.matches) hz.augerAngle += dt * (hz.vx !== 0 ? 7 : 1.8);
     if (hz.vx !== 0) {
       hz.x += hz.vx * dt;
       if (hz.x <= hz.minX) {
@@ -476,8 +490,10 @@ function update(dt) {
 
   // Update flywheel rotation speeds proportional to their calculated RPM
   levelData.flywheels.forEach(fw => {
-    const radPerSec = (fw.currentRpm / 60) * 0.7;
-    fw.angle = (fw.angle + radPerSec * dt) % (Math.PI * 2);
+    if (!prefersReducedMotion.matches) {
+      const radPerSec = (fw.currentRpm / 60) * 0.7;
+      fw.angle = (fw.angle + radPerSec * dt) % (Math.PI * 2);
+    }
   });
 
   // Player Movement (disabled while tuning tachometer panel so A/D tunes dials cleanly)
@@ -491,10 +507,10 @@ function update(dt) {
   if (!isKnockedBack) player.vx = moveDir * player.speed;
   if (isKnockedBack && player.vx !== 0) {
     player.facing = Math.sign(player.vx);
-    player.walkCycle += dt * 11;
+    if (!prefersReducedMotion.matches) player.walkCycle += dt * 11;
   } else if (moveDir !== 0) {
     player.facing = moveDir;
-    player.walkCycle += dt * 11;
+    if (!prefersReducedMotion.matches) player.walkCycle += dt * 11;
   } else {
     player.walkCycle = 0;
   }
@@ -585,15 +601,17 @@ function update(dt) {
 
   // Update Particles & Floating Text
   particles.forEach(p => {
-    p.x += p.vx * dt;
-    p.y += p.vy * dt;
-    p.vy += 320 * dt;
+    if (!prefersReducedMotion.matches) {
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vy += 320 * dt;
+    }
     p.life -= dt;
   });
   particles = particles.filter(p => p.life > 0);
 
   floatingTexts.forEach(ft => {
-    ft.y -= 36 * dt;
+    if (!prefersReducedMotion.matches) ft.y -= 36 * dt;
     ft.life -= dt;
   });
   floatingTexts = floatingTexts.filter(ft => ft.life > 0);
@@ -913,7 +931,7 @@ function drawHazards() {
 }
 
 function drawPlayer() {
-  if (invulnTimer > 0 && Math.floor(invulnTimer * 16) % 2 === 0) return;
+  if (!prefersReducedMotion.matches && invulnTimer > 0 && Math.floor(invulnTimer * 16) % 2 === 0) return;
 
   ctx.save();
   const cx = player.x + player.w / 2;

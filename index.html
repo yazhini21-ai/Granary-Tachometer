@@ -8,8 +8,9 @@
 </head>
 <body>
   <div id="app-wrapper">
+    <div id="game-live" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
     <!-- Top HUD Bar -->
-    <header id="hud" class="hidden">
+    <header id="hud" class="hidden" aria-label="Game status">
       <div class="hud-group">
         <div class="hud-card">
           <span class="hud-label">LEVEL</span>
@@ -49,7 +50,7 @@
 
     <!-- Main Game Canvas -->
     <div id="canvas-container">
-      <canvas id="gameCanvas" width="1280" height="720"></canvas>
+      <canvas id="gameCanvas" width="1280" height="720" aria-label="Silo-Chute Tachometer game area. Use A and D to move, Space to jump, and E to tune a tachometer."></canvas>
 
       <!-- Tachometer Tuning Modal / Overlay -->
       <div id="tach-panel" class="tach-panel hidden">
