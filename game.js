@@ -929,6 +929,22 @@ window.addEventListener("keyup", e => {
   keys[e.code] = false;
 });
 
+function releaseKeys() {
+  Object.keys(keys).forEach(code => {
+    keys[code] = false;
+  });
+}
+
+function pauseOnFocusLoss() {
+  releaseKeys();
+  if (gameState === STATE.PLAYING) setGameState(STATE.PAUSED);
+}
+
+window.addEventListener("blur", pauseOnFocusLoss);
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) pauseOnFocusLoss();
+});
+
 // Mouse Click on Canvas to open/adjust Tachometers directly
 canvas.addEventListener("click", e => {
   if (gameState !== STATE.PLAYING || !levelData) return;
