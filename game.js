@@ -881,6 +881,10 @@ function gameLoop(timestamp) {
 window.addEventListener("keydown", e => {
   keys[e.code] = true;
 
+  if (e.target instanceof HTMLButtonElement && (e.code === "Space" || e.code === "Enter")) {
+    return;
+  }
+
   if (gameState === STATE.PLAYING) {
     // Jump
     if ((e.code === "Space" || e.code === "KeyW" || e.code === "ArrowUp") && !activeTach) {
