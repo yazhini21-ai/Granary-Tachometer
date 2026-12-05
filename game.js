@@ -19,9 +19,11 @@ let levelData = null;
 
 // Movement Budget & Progress
 let movesRemaining = 0;
+let outOfMovesTimer = 0;
 let exactMatchesCount = 0;
 let stepAccumulator = 0; // Tracks horizontal distance to deduct 1 move per grid step
 const STEP_DISTANCE = 95;
+const OUT_OF_MOVES_GRACE_SECONDS = 3;
 
 // Active Tachometer Interaction
 let activeTach = null;
@@ -130,6 +132,7 @@ function loadLevel(index) {
   player.health = 100;
 
   movesRemaining = template.moveBudget;
+  outOfMovesTimer = 0;
   exactMatchesCount = 0;
   stepAccumulator = 0;
   activeTach = null;
@@ -211,6 +214,9 @@ function addFloatingText(x, y, text, color = "#eab308") {
 // Movement Budget Consumption
 function consumeMove(amount = 1, reasonX = player.x, reasonY = player.y - 12) {
   movesRemaining = Math.max(0, movesRemaining - amount);
+  if (movesRemaining === 0 && outOfMovesTimer === 0) {
+    outOfMovesTimer = OUT_OF_MOVES_GRACE_SECONDS;
+  }
   updateHUD();
 }
 
@@ -246,6 +252,7 @@ function adjustTachometer(delta) {
     if (!activeTach.refundClaimed) {
       activeTach.refundClaimed = true;
       movesRemaining += levelData.refundAmount;
+      outOfMovesTimer = 0;
     }
     window.sfx.exactMatch();
     spawnSuccessParticles(activeTach.x + activeTach.w / 2, activeTach.y + 16);
@@ -272,7 +279,9 @@ function adjustTachometer(delta) {
 function updateHUD() {
   if (!levelData) return;
   hudLevel.textContent = `${levelData.id} / ${LEVELS.length}`;
-  hudMoves.textContent = `${movesRemaining}`;
+  hudMoves.textContent = movesRemaining === 0 && outOfMovesTimer > 0
+    ? `0 (${outOfMovesTimer.toFixed(1)}s)`
+    : `${movesRemaining}`;
   hudMoves.className = "hud-value " + (movesRemaining <= 3 ? "status-danger" : "accent-orange");
 
   const totalTachs = levelData.tachometers.length;
@@ -335,6 +344,9 @@ function triggerGameOver(reason) {
 function update(dt) {
   if (gameState !== STATE.PLAYING || !levelData) return;
 
+  if (movesRemaining === 0 && outOfMovesTimer > 0) {
+    outOfMovesTimer = Math.max(0, outOfMovesTimer - dt);
+  }
   if (invulnTimer > 0) invulnTimer -= dt;
   if (knockbackTimer > 0) knockbackTimer = Math.max(0, knockbackTimer - dt);
 
@@ -362,7 +374,7 @@ function update(dt) {
   // Player Movement (disabled while tuning tachometer panel so A/D tunes dials cleanly)
   let moveDir = 0;
   const isKnockedBack = knockbackTimer > 0;
-  if (!activeTach && !isKnockedBack) {
+  if (!activeTach && !isKnockedBack && movesRemaining > 0) {
     if (keys["ArrowLeft"] || keys["KeyA"]) moveDir -= 1;
     if (keys["ArrowRight"] || keys["KeyD"]) moveDir += 1;
   }
@@ -479,7 +491,7 @@ function update(dt) {
   } else {
     winHoldTimer = 0;
     // Check Lose Condition (Out of moves while flywheels still over redline)
-    if (movesRemaining <= 0) {
+    if (movesRemaining <= 0 && outOfMovesTimer <= 0) {
       triggerGameOver("Movement budget exhausted before stabilizing all flywheels below redline!");
       return;
     }
