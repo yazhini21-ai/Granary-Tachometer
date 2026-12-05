@@ -443,6 +443,7 @@ function update(dt) {
       }
     }
   });
+  if (gameState !== STATE.PLAYING) return;
 
   // Update Particles & Floating Text
   particles.forEach(p => {
