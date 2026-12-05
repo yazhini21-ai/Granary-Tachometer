@@ -49,7 +49,7 @@ const player = {
   vx: 0,
   vy: 0,
   speed: 270,
-  jumpForce: -560,
+  jumpForce: -600,
   gravity: 1380,
   onGround: false,
   facing: 1,
