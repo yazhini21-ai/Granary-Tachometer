@@ -401,6 +401,7 @@ kbd {
 .stats-row {
   display: flex;
   justify-content: center;
+  flex-wrap: wrap;
   gap: 16px;
   margin-bottom: 20px;
 }

@@ -24,6 +24,7 @@ let exactMatchesCount = 0;
 let stepAccumulator = 0; // Tracks horizontal distance to deduct 1 move per grid step
 const STEP_DISTANCE = 95;
 const OUT_OF_MOVES_GRACE_SECONDS = 3;
+const BEST_RESULTS_STORAGE_KEY = "granary-tachometer-best-results-v1";
 
 // Active Tachometer Interaction
 let activeTach = null;
@@ -351,6 +352,62 @@ function rectsOverlap(a, b) {
 }
 
 // Trigger Win or Lose Screens
+function loadBestResults() {
+  try {
+    const saved = window.localStorage.getItem(BEST_RESULTS_STORAGE_KEY);
+    if (saved === null) return {};
+
+    const results = JSON.parse(saved);
+    if (!results || typeof results !== "object" || Array.isArray(results)) {
+      throw new TypeError("Saved best results must be an object keyed by level id.");
+    }
+    return results;
+  } catch (error) {
+    console.error("Unable to load saved best results.", error);
+    return {};
+  }
+}
+
+function isValidBestResult(result) {
+  return result &&
+    Number.isInteger(result.movesRemaining) && result.movesRemaining >= 0 &&
+    Number.isInteger(result.exactMatches) && result.exactMatches >= 0 &&
+    Number.isInteger(result.health) && result.health >= 0 && result.health <= 100;
+}
+
+function isBetterResult(candidate, current) {
+  if (!isValidBestResult(current)) return true;
+  if (candidate.movesRemaining !== current.movesRemaining) {
+    return candidate.movesRemaining > current.movesRemaining;
+  }
+  if (candidate.health !== current.health) return candidate.health > current.health;
+  return candidate.exactMatches > current.exactMatches;
+}
+
+function recordBestResult(levelId, result) {
+  const results = loadBestResults();
+  const previous = results[levelId];
+  if (!isBetterResult(result, previous)) return previous;
+
+  results[levelId] = result;
+  try {
+    window.localStorage.setItem(BEST_RESULTS_STORAGE_KEY, JSON.stringify(results));
+  } catch (error) {
+    console.error("Unable to save best results.", error);
+  }
+  return result;
+}
+
+function appendWinStat(container, label, value) {
+  const pill = document.createElement("div");
+  pill.className = "stat-pill";
+  pill.append(`${label}: `);
+  const strong = document.createElement("strong");
+  strong.textContent = value;
+  pill.append(strong);
+  container.append(pill);
+}
+
 function triggerWin() {
   window.sfx.win();
   const isFinal = currentLevelIndex === LEVELS.length - 1;
@@ -360,11 +417,22 @@ function triggerWin() {
     `All coupled flywheels in ${completedLevel} stabilized below redline limits.`;
 
   const statsEl = document.getElementById("win-stats");
-  statsEl.innerHTML = `
-    <div class="stat-pill">Moves Left: <strong>${movesRemaining}</strong></div>
-    <div class="stat-pill">Exact Matches: <strong>${exactMatchesCount}/${levelData.tachometers.length}</strong></div>
-    <div class="stat-pill">Integrity: <strong>${player.health}%</strong></div>
-  `;
+  const bestResult = recordBestResult(levelData.id, {
+    movesRemaining,
+    exactMatches: exactMatchesCount,
+    health: player.health
+  });
+  statsEl.replaceChildren();
+  appendWinStat(statsEl, "Moves Left", `${movesRemaining}`);
+  appendWinStat(statsEl, "Exact Matches", `${exactMatchesCount}/${levelData.tachometers.length}`);
+  appendWinStat(statsEl, "Integrity", `${player.health}%`);
+  const bestMatchLabel = bestResult.exactMatches === 1 ? "match" : "matches";
+  const bestMoveLabel = bestResult.movesRemaining === 1 ? "move" : "moves";
+  appendWinStat(
+    statsEl,
+    "Best Run",
+    `${bestResult.movesRemaining} ${bestMoveLabel} left / ${bestResult.exactMatches} exact ${bestMatchLabel} / ${bestResult.health}%`
+  );
 
   const nextBtn = document.getElementById("btn-next-level");
   nextBtn.textContent = isFinal ? "PLAY AGAIN (LEVEL 1)" : "PROCEED TO LEVEL 2";
