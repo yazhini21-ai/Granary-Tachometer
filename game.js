@@ -32,6 +32,7 @@ let particles = [];
 let floatingTexts = [];
 let winHoldTimer = 0; // Brief confirmation delay when all flywheels drop below redline
 let invulnTimer = 0;
+let knockbackTimer = 0;
 let lastTime = 0;
 
 // Input Tracking
@@ -135,6 +136,7 @@ function loadLevel(index) {
   floatingTexts = [];
   winHoldTimer = 0;
   invulnTimer = 0;
+  knockbackTimer = 0;
 
   closeTachometerPanel();
   recalculateFlywheels();
@@ -334,6 +336,7 @@ function update(dt) {
   if (gameState !== STATE.PLAYING || !levelData) return;
 
   if (invulnTimer > 0) invulnTimer -= dt;
+  if (knockbackTimer > 0) knockbackTimer = Math.max(0, knockbackTimer - dt);
 
   // Update moving hazards (clogged auger hoppers)
   levelData.hazards.forEach(hz => {
@@ -358,13 +361,17 @@ function update(dt) {
 
   // Player Movement (disabled while tuning tachometer panel so A/D tunes dials cleanly)
   let moveDir = 0;
-  if (!activeTach) {
+  const isKnockedBack = knockbackTimer > 0;
+  if (!activeTach && !isKnockedBack) {
     if (keys["ArrowLeft"] || keys["KeyA"]) moveDir -= 1;
     if (keys["ArrowRight"] || keys["KeyD"]) moveDir += 1;
   }
 
-  player.vx = moveDir * player.speed;
-  if (moveDir !== 0) {
+  if (!isKnockedBack) player.vx = moveDir * player.speed;
+  if (isKnockedBack && player.vx !== 0) {
+    player.facing = Math.sign(player.vx);
+    player.walkCycle += dt * 11;
+  } else if (moveDir !== 0) {
     player.facing = moveDir;
     player.walkCycle += dt * 11;
   } else {
@@ -432,6 +439,7 @@ function update(dt) {
       window.sfx.hazard();
       player.health = Math.max(0, player.health - 50);
       invulnTimer = 1.1;
+      knockbackTimer = 0.25;
       player.vy = -340;
       player.vx = player.x < hz.x ? -220 : 220;
       addFloatingText(player.x + player.w / 2, player.y - 12, "AUGER JAM HIT! -50%", "#ef4444");
